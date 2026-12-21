@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>29CM 여성의류 랭킹 아카이브</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 패션 MD의 작업 도구 — 조용하고 정확하게, 상품 이미지가 주인공
+   IDEA: 29CM 베스트 페이지를 기록 보관용 룩북처럼 넘겨보고, 글로니 순위 흐름을 한눈에
+   PICTURE: 순위 배지가 붙은 상품 이미지 그리드 + 순위 추이 선 그래프
+   COLOUR and TYPE: 흰 바탕·먹색 글자, 할인율만 29CM 오렌지, 글로니 하이라이트는 연노랑 / Noto Sans KR
+   LAYOUT: 상단(제목·보기·기간·날짜) → 필터 바 → 요약 한 줄 → 카드 그리드 또는 추이 그래프+표 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--sub:light-dark(#6b6b6b,#a3a3a3);
+ --line:light-dark(#e6e6e6,#2a2a2a);--chip:light-dark(#f3f3f3,#1d1d1d);--accent:#ff4800;
+ --hl:light-dark(#fff3b8,#3a3210);--up:#e2412b;--down:#2a64d6;
+ --grid:light-dark(#e7e7e7,#303030);--axis:light-dark(#c2c2c2,#474747);
+ --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
+ --s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{padding:28px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+h1{word-break:keep-all;text-wrap:balance;font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
+h1 small{display:block;font-size:14px;font-weight:500;color:var(--sub);letter-spacing:0;margin-top:8px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:var(--chip);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;font:inherit;font-weight:700;color:var(--sub);padding:9px 18px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select,input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:500;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px}
+.tools input[type=search]{flex:1 1 220px;max-width:340px}
+.tools label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--sub);font-size:14px;min-height:40px}
+.tools input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.exp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.exp button,.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:500;border-radius:8px;padding:7px 10px;min-height:36px;cursor:pointer}
+.exp button:hover,.btn:hover{background:var(--chip)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.summary{padding:16px max(4vw,16px) 4px;color:var(--sub);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.summary b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,40vw),1fr));gap:26px 16px;padding:14px max(4vw,16px) 64px;max-width:1440px}
+.card{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-radius:4px}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.card.hl{background:var(--hl);outline:8px solid var(--hl)}
+.ph{position:relative;aspect-ratio:3/4;background:var(--chip);overflow:hidden}
+.ph i{position:absolute;inset:0;background-repeat:no-repeat}
+.rk{position:absolute;left:0;top:0;background:#111;color:#fff;font-weight:700;font-size:16px;min-width:34px;height:34px;display:grid;place-items:center;padding:0 7px}
+.mv{position:absolute;right:6px;top:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.92);color:#111;border-radius:999px;padding:2px 8px}
+.mv.up{color:var(--up)}.mv.down{color:var(--down)}.mv.new{background:#111;color:#fff}
+.br{font-size:13px;font-weight:700;margin-top:4px}
+.nm{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr{font-size:14px;font-weight:700;white-space:nowrap}.pr s{color:var(--sub);font-weight:400;font-size:12px;margin-right:4px}
+.pr em{color:var(--accent);font-style:normal;margin-right:4px}
+.meta{font-size:12px;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--sub)}
+.empty{grid-column:1/-1;padding:60px max(4vw,16px);color:var(--sub);text-align:center}
+.empty .btn{margin:10px 4px 0}
+footer{padding:0 max(4vw,16px) 40px;color:var(--sub);font-size:13px}
+/* 추이 */
+.trend{padding:10px max(4vw,16px) 64px;max-width:1440px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:12px "Noto Sans KR",system-ui,sans-serif;fill:var(--sub);font-variant-numeric:tabular-nums}
+.chart .dl{fill:var(--ink);font-weight:500}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;border-radius:6px;padding:6px 9px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .1s}
+.tip.on{opacity:1}
+.note{font-size:13px;color:var(--sub);margin:8px 0 0}
+table.t{border-collapse:collapse;font-size:13px;margin-top:20px;width:100%}
+.twrap{overflow-x:auto}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:center;white-space:nowrap;vertical-align:middle}
+table.t th{font-weight:700;color:var(--sub);position:sticky;top:0;background:var(--bg)}
+table.t td.l{text-align:left;white-space:normal;min-width:220px}
+table.t td.n{font-variant-numeric:tabular-nums}
+table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:var(--chip)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* 상품 이력 창 */
+dialog{border:0;border-radius:12px;padding:0;width:min(760px,94vw);max-height:90vh;overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px}
+.dhead{display:flex;gap:16px;align-items:flex-start}
+.dhead .ph{width:96px;flex:none}
+.dhead h2{font-size:18px;margin:2px 0 4px;line-height:1.35}
+.dclose{margin-left:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+@media(max-width:600px){header{padding-top:20px}.seg button{padding:8px 14px}.tools input[type=search]{max-width:none}.exp{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.card .ph i{transition:transform .25s}.card:hover .ph i{transform:scale(1.03)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>29CM 여성의류 BEST 아카이브<small id="sub">불러오는 중…</small></h1>
+  <div class="ctrls">
+    <div class="seg" id="view" role="group" aria-label="보기">
+      <button data-v="grid" aria-pressed="true">랭킹</button>
+      <button data-v="glowny" aria-pressed="false">글로니 추이</button>
+    </div>
+    <div class="seg" id="per" role="group" aria-label="기간">
+      <button data-p="주간" aria-pressed="true">주간</button>
+      <button data-p="월간" aria-pressed="false">월간</button>
+    </div>
+    <select id="date" aria-label="수집 날짜"></select>
+  </div>
+</header>
+<div class="bar">
+  <div class="cats" id="cats" role="group" aria-label="카테고리"></div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="브랜드·상품명 검색" aria-label="브랜드·상품명 검색">
+    <label class="g-only"><input type="checkbox" id="onlyG"> 글로니만</label>
+    <label class="g-only"><input type="checkbox" id="onlyNew"> 신규 진입만</label>
+    <select id="sort" class="g-only" aria-label="정렬">
+      <option value="rank">순위순</option>
+      <option value="up">상승폭순</option>
+      <option value="heart">좋아요순</option>
+      <option value="disc">할인율순</option>
+    </select>
+    <div class="exp" role="group" aria-label="내보내기">
+      <button data-x="json">Copy as JSON</button>
+      <button data-x="md">Copy as Markdown</button>
+      <button data-x="tsv">Copy as Sheet Row</button>
+    </div>
+  </div>
+</div>
+<div class="summary" id="summary"></div>
+<main id="main"></main>
+<footer id="foot">출처: 29cm.co.kr 베스트(여성의류) · 매주 월요일 주간, 매달 말일 월간 랭킹을 자동 수집(PC 작업 스케줄러) · 순위 변동은 같은 기간의 직전 기록과 비교</footer>
+<dialog id="dlg" aria-label="상품 순위 이력"><div class="dlg" id="dlgBody"></div></dialog>
+<div class="tip" id="tip" role="status"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>n==null||n===''?'':Number(n).toLocaleString('ko-KR');
+const GLOWNY=['글로니','GLOWNY'];
+const isG=b=>GLOWNY.some(x=>(b||'').toUpperCase().includes(x.toUpperCase()));
+const SER=['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
+const st={view:'grid',period:'주간',snap:null,cat:'268100100',q:'',onlyG:false,onlyNew:false,sort:'rank'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('arc29')||'{}'),{q:''})}catch(e){}
+let INDEX=null,HIST=null,EXPORT=[];
+const cache={},rcache={};
+
+/* ---------- 데이터 불러오기: <script> 로 읽어 PC(file://)와 아티팩트 둘 다에서 동작 ----------
+   상품 배열: [브랜드, 상품명, 정상가, 판매가, 할인율, 좋아요, 리뷰, 플래그, 소분류, 썸네일[시트,열,행,행수]] */
+const waiters={},rwait={};
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
+window.ARC_INDEX=d=>{INDEX=d};
+window.ARC_SNAP=d=>{cache[d.id]=Promise.resolve(d);(waiters[d.id]||[]).forEach(f=>f(d))};
+window.ARC_RANKS=d=>{rcache[d.id]=Promise.resolve(d);(rwait[d.id]||[]).forEach(f=>f(d))};
+const load=id=>cache[id]||(cache[id]=new Promise((ok,no)=>{(waiters[id]=waiters[id]||[]).push(ok);loadScript('data/snap_'+id+'.js').catch(no)}));
+const loadR=id=>rcache[id]||(rcache[id]=new Promise((ok,no)=>{(rwait[id]=rwait[id]||[]).push(ok);loadScript('data/ranks_'+id+'.js').catch(no)}));
+let histP=null;
+const loadHist=()=>histP||(histP=(async()=>{
+  const order=[...INDEX.snapshots].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+  const rs=await Promise.all(order.map(s=>loadR(s.id).catch(()=>null)));
+  const h={},glowny={};
+  rs.forEach((d,k)=>{if(!d)return;for(const [c,ids] of Object.entries(d.ranks))ids.forEach((i,r)=>(h[i]=h[i]||[]).push([k,c,r+1]));Object.assign(glowny,d.glowny||{})});
+  return HIST={snaps:order.map(s=>s.id),h,glowny};
+})());
+
+const pic=m=>{if(!m)return '';const [f,c,r,rows]=m;
+  return `<i style="background-image:url('img/${esc(f)}');background-size:1000% ${rows*100}%;background-position:${c/9*100}% ${rows>1?r/(rows-1)*100:0}%"></i>`};
+const save=()=>{try{localStorage.setItem('arc29',JSON.stringify({view:st.view,period:st.period,cat:st.cat,sort:st.sort}))}catch(e){}};
+const snapsOf=p=>INDEX.snapshots.filter(s=>s.period===p).sort((a,b)=>b.date.localeCompare(a.date));
+const fmtDate=d=>{const [y,m,dd]=d.split('-');return `${y}년 ${+m}월 ${+dd}일`};
+const shortDate=d=>{const [,m,dd]=d.split('-');return `${+m}/${+dd}`};
+const catName=c=>(INDEX.cats.find(x=>String(x[0])===String(c))||[])[1]||String(c);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1600)};
+
+function renderCtrls(){
+  for(const b of document.querySelectorAll('#view button'))b.setAttribute('aria-pressed',b.dataset.v===st.view);
+  for(const b of document.querySelectorAll('#per button'))b.setAttribute('aria-pressed',b.dataset.p===st.period);
+  const list=snapsOf(st.period);
+  if(!list.find(s=>s.id===st.snap))st.snap=list[0]?.id||null;
+  $('#date').hidden=st.view!=='grid';
+  $('#date').innerHTML=list.map(s=>`<option value="${esc(s.id)}"${s.id===st.snap?' selected':''}>${esc(fmtDate(s.date))} ${esc(s.period)}</option>`).join('')||'<option>기록 없음</option>';
+  $('#cats').innerHTML=INDEX.cats.map(([c,n])=>`<button data-c="${esc(c)}" aria-pressed="${String(c)===st.cat}">${esc(n)}</button>`).join('');
+  for(const el of document.querySelectorAll('.g-only'))el.hidden=st.view!=='grid';
+}
+
+async function render(){
+  renderCtrls();save();
+  $('#sub').textContent=`기록 ${INDEX.snapshots.length}회 · 마지막 자동 수집 ${INDEX.updated||'-'}`;
+  return st.view==='grid'?renderGrid():renderGlowny();
+}
+
+/* ---------- 랭킹 그리드 ---------- */
+async function rowsFor(snapId,cat){
+  const cur=await load(snapId);
+  const list=snapsOf(cur.period);const idx=list.findIndex(s=>s.id===snapId);
+  const prevMeta=list[idx+1];const prev=prevMeta?await load(prevMeta.id):null;
+  const ids=(cur.ranks[cat]||[]).map(String);
+  const prevIds=prev?(prev.ranks[cat]||[]).map(String):null;
+  const rows=ids.map((id,i)=>{
+    const it=cur.items[id]||[];const rank=i+1;let mv=null;
+    if(prevIds){const p=prevIds.indexOf(id);mv=p<0?'new':(p+1)-rank}
+    return{id,rank,brand:it[0],name:it[1],cp:it[2],sp:it[3],pct:it[4],heart:it[5],rev:it[6],fl:it[7],c3:it[8],img:it[9],mv,g:isG(it[0])};
+  });
+  return{cur,prevMeta,prevIds,rows};
+}
+
+async function renderGrid(){
+  const main=$('#main');main.className='grid';
+  if(!st.snap){main.innerHTML='<div class="empty">아직 이 기간의 기록이 없어요.</div>';$('#summary').textContent='';EXPORT=[];return}
+  const {cur,prevMeta,prevIds,rows}=await rowsFor(st.snap,st.cat);
+  const q=st.q.trim().toLowerCase();
+  let view=rows.filter(r=>(!q||(r.brand+' '+r.name).toLowerCase().includes(q))&&(!st.onlyG||r.g)&&(!st.onlyNew||r.mv==='new'));
+  const sorters={rank:(a,b)=>a.rank-b.rank,heart:(a,b)=>b.heart-a.heart,disc:(a,b)=>(b.pct||0)-(a.pct||0),
+    up:(a,b)=>(b.mv==='new'?999:b.mv??-999)-(a.mv==='new'?999:a.mv??-999)||a.rank-b.rank};
+  view.sort(sorters[st.sort]||sorters.rank);
+  const gl=rows.filter(r=>r.g);const nNew=prevIds?rows.filter(r=>r.mv==='new').length:null;
+  $('#summary').innerHTML=[
+    `<span><b>${esc(catName(st.cat))}</b> ${esc(cur.period)} TOP ${rows.length}</span>`,
+    `<span>글로니 ${gl.length?'<b>'+gl.map(r=>r.rank+'위').join(', ')+'</b>':'순위권 없음'}</span>`,
+    nNew===null?`<span>순위 변동: 다음 ${esc(cur.period)} 기록부터 표시</span>`:`<span>직전(${esc(fmtDate(prevMeta.date))}) 대비 신규 진입 <b>${nNew}</b>개</span>`,
+    view.length!==rows.length?`<span>필터 결과 <b>${view.length}</b>개</span>`:'',
+    '<span>상품을 누르면 순위 이력이 나와요</span>'
+  ].join('');
+  EXPORT=view.map(r=>({수집일:cur.date,기간:cur.period,카테고리:catName(st.cat),순위:r.rank,변동:r.mv===null?'':r.mv==='new'?'NEW':r.mv,
+    브랜드:r.brand,상품명:r.name,정상가:r.cp,판매가:r.sp,할인율:r.pct||0,좋아요:r.heart,리뷰:r.rev,소분류:r.c3||'',상품번호:r.id,
+    URL:'https://www.29cm.co.kr/products/'+r.id}));
+  if(!view.length){main.innerHTML='<div class="empty">조건에 맞는 상품이 없어요.</div>';return}
+  main.innerHTML=view.map(r=>{
+    const mv=r.mv===null?'':r.mv==='new'?'<span class="mv new">NEW</span>':r.mv>0?`<span class="mv up">▲${r.mv}</span>`:r.mv<0?`<span class="mv down">▼${-r.mv}</span>`:'';
+    const tags=[r.fl&1?'쿠폰':'',r.fl&2?'무료배송':'',r.fl&4?'신상품':'',r.fl&8?'품절':''].filter(Boolean).map(t=>`<span class="tag">${t}</span>`).join(' ');
+    const price=r.pct?`<em>${esc(r.pct)}%</em>${won(r.sp)}`:won(r.cp);
+    return `<button class="card${r.g?' hl':''}" data-id="${esc(r.id)}" aria-label="${esc(r.rank+'위 '+r.brand+' '+r.name)} 순위 이력 보기">
+      <div class="ph">${pic(r.img)}<span class="rk">${r.rank}</span>${mv}</div>
+      <div class="br">${esc(r.brand)}</div><div class="nm">${esc(r.name)}</div>
+      <div class="pr">${r.pct?`<s>${won(r.cp)}</s>`:''}${price}</div>
+      <div class="meta"><span>♡ ${won(r.heart)}</span><span>리뷰 ${won(r.rev)}</span>${r.c3?`<span>${esc(r.c3)}</span>`:''}</div>
+      ${tags?`<div>${tags}</div>`:''}</button>`}).join('');
+}
+
+/* ---------- 선 그래프(순위: 1위가 위) ---------- */
+function lineChart(el,{xs,series,yMax,height=300,labels=true}){
+  const W=Math.max(320,el.clientWidth||700),H=height,L=40,R=labels?150:20,T=14,B=30;
+  const iw=W-L-R,ih=H-T-B;
+  const x=i=>L+(xs.length>1?i*iw/(xs.length-1):iw/2);
+  const ymax=Math.max(10,Math.ceil(yMax/10)*10);
+  const y=r=>T+(r-1)*ih/(ymax-1);
+  const step=ymax<=20?5:ymax<=50?10:20;
+  const ticks=[1];for(let t=step;t<=ymax;t+=step)ticks.push(t);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="순위 추이 그래프(아래 표에 같은 값)">`;
+  for(const t of ticks)s+=`<line x1="${L}" x2="${L+iw}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${t}위</text>`;
+  const every=Math.ceil(xs.length/Math.max(1,Math.floor(iw/56)));
+  xs.forEach((d,i)=>{if(i%every===0||i===xs.length-1)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${esc(shortDate(d))}</text>`});
+  const ends=[];
+  series.forEach((se,k)=>{
+    const col=`var(${SER[k%8]})`;let d='',pen=false;
+    se.v.forEach((r,i)=>{if(r==null){pen=false;return}d+=(pen?'L':'M')+x(i)+' '+y(r)+' ';pen=true});
+    s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    se.v.forEach((r,i)=>{if(r==null)return;
+      const solo=(se.v[i-1]==null)&&(se.v[i+1]==null);
+      s+=`<circle cx="${x(i)}" cy="${y(r)}" r="${solo?4.5:3.5}" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`;
+      s+=`<circle class="hit" cx="${x(i)}" cy="${y(r)}" r="12" fill="transparent" data-k="${k}" data-i="${i}"/>`});
+    const li=se.v.map((r,i)=>r==null?-1:i).filter(i=>i>=0).pop();
+    if(li!=null)ends.push({k,yy:y(se.v[li]),xx:x(li),name:se.short||se.name});
+  });
+  if(labels&&series.length<=4){
+    ends.sort((a,b)=>a.yy-b.yy);for(let i=1;i<ends.length;i++)if(ends[i].yy-ends[i-1].yy<14)ends[i].yy=ends[i-1].yy+14;
+    for(const e of ends)s+=`<text class="dl" x="${L+iw+10}" y="${e.yy+4}">${esc(e.name.length>14?e.name.slice(0,14)+'…':e.name)}</text>`;
+  }
+  s+='</svg>';
+  el.innerHTML=s;
+  el.querySelectorAll('.hit').forEach(c=>{
+    const show=()=>{const se=series[+c.dataset.k],i=+c.dataset.i,tip=$('#tip');const b=c.getBoundingClientRect();
+      const host=c.closest('dialog')||document.body;if(tip.parentNode!==host)host.appendChild(tip);
+      tip.innerHTML=`<b>${esc(se.name)}</b><br>${esc(fmtDate(xs[i]))} · ${se.v[i]}위`;
+      tip.style.left=(b.left+b.width/2)+'px';tip.style.top=b.top+'px';tip.classList.add('on')};
+    c.addEventListener('mouseenter',show);c.addEventListener('focus',show);
+    c.addEventListener('mouseleave',()=>$('#tip').classList.remove('on'));
+  });
+}
+const legend=series=>`<div class="legend">${series.map((s,k)=>`<span><i style="background:var(${SER[k%8]})"></i>${esc(s.name)}</span>`).join('')}</div>`;
+
+/* ---------- 글로니 추이 ---------- */
+async function renderGlowny(){
+  const main=$('#main');main.className='trend';main.innerHTML='<p class="note">불러오는 중…</p>';
+  await loadHist();
+  const order=HIST.snaps;const per=order.map((id,k)=>({id,k,date:id.slice(0,10),code:id.slice(-1)}))
+    .filter(s=>(s.code==='W'?'주간':'월간')===st.period);
+  const xs=per.map(s=>s.date);
+  const q=st.q.trim().toLowerCase();
+  const items=Object.entries(HIST.glowny).map(([id,[brand,name]])=>{
+    const v=per.map(s=>{const h=(HIST.h[id]||[]).find(e=>e[0]===s.k&&String(e[1])===st.cat);return h?h[2]:null});
+    return{id,brand,name,v};
+  }).filter(it=>it.v.some(r=>r!=null)&&(!q||(it.brand+' '+it.name).toLowerCase().includes(q)));
+  const latest=it=>{for(let i=it.v.length-1;i>=0;i--)if(it.v[i]!=null)return [it.v.length-1-i,it.v[i]];return [999,999]};
+  items.sort((a,b)=>{const [ga,ra]=latest(a),[gb,rb]=latest(b);return ga-gb||ra-rb});
+  const count=per.map((s,i)=>items.filter(it=>it.v[i]!=null).length);
+  $('#summary').innerHTML=[`<span><b>${esc(catName(st.cat))}</b> ${esc(st.period)} 기록 ${per.length}회</span>`,
+    `<span>글로니 랭크인 상품 <b>${items.length}</b>개</span>`,
+    per.length?`<span>최근(${esc(fmtDate(xs[xs.length-1]))}) 랭크인 <b>${count[count.length-1]}</b>개</span>`:''].join('');
+  EXPORT=items.map(it=>Object.assign({상품번호:it.id,상품명:it.name,카테고리:catName(st.cat),기간:st.period},Object.fromEntries(xs.map((d,i)=>[d,it.v[i]??'']))));
+  if(!per.length){main.innerHTML='<div class="empty">아직 이 기간의 기록이 없어요.</div>';return}
+  if(!items.length){
+    const ks=new Set(per.map(s=>s.k)),cnt={};
+    for(const id of Object.keys(HIST.glowny))for(const [k,c] of HIST.h[id]||[])if(ks.has(k))(cnt[c]=cnt[c]||new Set()).add(id);
+    const has=Object.entries(cnt).sort((a,b)=>b[1].size-a[1].size);
+    main.innerHTML=`<div class="empty">${esc(catName(st.cat))} ${esc(st.period)} 랭킹에 글로니 상품이 들어온 기록이 없어요.
+      ${has.length?`<br>글로니가 들어온 카테고리:<br>${has.map(([c,s])=>`<button class="btn" data-go="${esc(c)}">${esc(catName(c))} ${s.size}개</button>`).join('')}`:''}</div>`;
+    return}
+  const top=items.slice(0,8);
+  const names=top.map(it=>it.name.replace(/^\[[^\]]*\]\s*/,''));
+  let pre=0;if(names.length>1)while(pre<names[0].length&&names.every(n=>n[pre]===names[0][pre]))pre++;
+  while(pre>0&&!/[\s(_\-/]/.test(names[0][pre-1]))pre--;            // 단어 경계에서 자르기
+  const series=top.map((it,j)=>({name:it.name,short:(names[j].slice(pre).replace(/^[\s(]+|\)$/g,'')||names[j]),v:it.v}));
+  const yMax=Math.max(...top.flatMap(it=>it.v.filter(r=>r!=null)));
+  main.innerHTML=`${series.length>1?legend(series):''}<div class="chart" id="gchart"></div>
+    <p class="note">${items.length>8?`최근 순위가 높은 8개만 그래프로 보여 줘요. 나머지 ${items.length-8}개는 아래 표에 있어요. `:''}선이 끊긴 회차는 100위 밖이에요. 표의 행을 누르면 상품별 이력이 나와요.</p>
+    <div class="twrap"><table class="t"><thead><tr><th>상품</th>${xs.map(d=>`<th>${esc(shortDate(d))}</th>`).join('')}</tr></thead><tbody>
+    <tr><td class="l"><b>랭크인 상품 수</b></td>${count.map(n=>`<td class="n"><b>${n}</b></td>`).join('')}</tr>
+    ${items.map((it,j)=>`<tr class="click" data-id="${esc(it.id)}" tabindex="0"><td class="l">${j<8?`<span class="sw" style="background:var(${SER[j]})"></span>`:''}${esc(it.name)}</td>${it.v.map(r=>`<td class="n">${r??'–'}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>`;
+  lineChart($('#gchart'),{xs,series,yMax,height:340,labels:series.length<=4});
+}
+
+/* ---------- 상품 순위 이력 ---------- */
+async function openItem(id){
+  await loadHist();
+  let it=null,snapId=st.snap;
+  for(const s of [...INDEX.snapshots].reverse()){const d=await load(s.id).catch(()=>null);if(d&&d.items[id]){it=d.items[id];snapId=s.id;break}}
+  if(!it)return;
+  const order=HIST.snaps;const per=order.map((sid,k)=>({sid,k,date:sid.slice(0,10),code:sid.slice(-1)})).filter(s=>(s.code==='W'?'주간':'월간')===st.period);
+  const h=HIST.h[id]||[];
+  const cats=[...new Set(h.filter(e=>per.some(s=>s.k===e[0])).map(e=>String(e[1])))];
+  cats.sort((a,b)=>(a==='268100100'?-1:b==='268100100'?1:h.filter(e=>String(e[1])===b).length-h.filter(e=>String(e[1])===a).length));
+  const rowsData=cats.map(c=>({c,v:per.map(s=>{const e=h.find(x=>x[0]===s.k&&String(x[1])===c);return e?e[2]:null})}));
+  const xs=per.map(s=>s.date);
+  const series=rowsData.slice(0,2).map(r=>({name:catName(r.c),v:r.v}));
+  const ranked=rowsData.length;
+  $('#dlgBody').innerHTML=`<div class="dhead"><div class="ph">${pic(it[9])}</div><div><div class="br">${esc(it[0])}</div><h2>${esc(it[1])}</h2>
+    <a href="https://www.29cm.co.kr/products/${esc(id)}" target="_blank" rel="noopener">29CM 상품 페이지 열기 ↗</a></div>
+    <button class="btn dclose" id="dclose" aria-label="닫기">닫기</button></div>
+    ${ranked?`<p class="note" style="margin:0">${esc(st.period)} 기록 ${per.length}회 중 <b style="color:var(--ink)">${new Set(h.filter(e=>per.some(s=>s.k===e[0])).map(e=>e[0])).size}회</b> 랭크인 · 카테고리 ${ranked}곳</p>
+    ${series.length>1?legend(series):''}<div class="chart" id="ichart"></div>
+    <div class="twrap"><table class="t"><thead><tr><th>카테고리</th>${xs.map(d=>`<th>${esc(shortDate(d))}</th>`).join('')}</tr></thead><tbody>
+    ${rowsData.map((r,j)=>`<tr><td class="l">${j<2?`<span class="sw" style="background:var(${SER[j]})"></span>`:''}${esc(catName(r.c))}</td>${r.v.map(x=>`<td class="n">${x??'–'}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div><p class="note">– 는 100위 밖(또는 그 회차 미수집)이에요.</p>`
+    :`<p class="note">${esc(st.period)} 랭킹에 들어온 기록이 없어요.</p>`}`;
+  $('#dlg').showModal();
+  $('#dclose').onclick=()=>$('#dlg').close();
+  if(ranked){const yMax=Math.max(...series.flatMap(s=>s.v.filter(r=>r!=null)));lineChart($('#ichart'),{xs,series,yMax,height:240,labels:true})}
+}
+
+/* ---------- 내보내기 ---------- */
+function copyText(t){
+  const done=()=>toast('복사했어요');
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(done,()=>fallback());
+  fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done()}catch(e){toast('복사하지 못했어요')}ta.remove()}
+}
+function exportAs(kind){
+  if(!EXPORT.length)return toast('내보낼 내용이 없어요');
+  const keys=Object.keys(EXPORT[0]);
+  if(kind==='json')return copyText(JSON.stringify(EXPORT,null,2));
+  const cell=v=>String(v??'').replace(/\|/g,'\\|').replace(/\n/g,' ');
+  if(kind==='md')return copyText([`| ${keys.join(' | ')} |`,`|${keys.map(()=>' --- ').join('|')}|`,...EXPORT.map(r=>`| ${keys.map(k=>cell(r[k])).join(' | ')} |`)].join('\n'));
+  copyText([keys.join('\t'),...EXPORT.map(r=>keys.map(k=>String(r[k]??'').replace(/[\t\n]/g,' ')).join('\t'))].join('\n'));
+}
+
+/* ---------- 이벤트 ---------- */
+$('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;render()});
+$('#per').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.period=b.dataset.p;st.snap=null;render()});
+$('#date').addEventListener('change',e=>{st.snap=e.target.value;render()});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cat=b.dataset.c;render()});
+let t;$('#q').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{st.q=e.target.value;render()},150)});
+$('#onlyG').addEventListener('change',e=>{st.onlyG=e.target.checked;render()});
+$('#onlyNew').addEventListener('change',e=>{st.onlyNew=e.target.checked;render()});
+$('#sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
+$('.exp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)exportAs(b.dataset.x)});
+$('#main').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){st.cat=g.dataset.go;render();return}
+  const c=e.target.closest('[data-id]');if(c)openItem(c.dataset.id)});
+$('#main').addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('tr[data-id]');if(c)openItem(c.dataset.id)}});
+$('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(st.view==='glowny')render()},200)});
+
+loadScript('data/index.js').then(()=>{INDEX.cats=INDEX.cats.map(([c,n])=>[String(c),n]);
+  if(!INDEX.cats.find(c=>c[0]===st.cat))st.cat=INDEX.cats[0][0];$('#sort').value=st.sort;render()})
+ .catch(()=>{$('#sub').textContent='데이터를 불러오지 못했어요.'});
+}
+</script>
+</body>
+</html>
